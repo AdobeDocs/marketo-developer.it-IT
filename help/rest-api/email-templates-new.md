@@ -1,7 +1,7 @@
 ---
 title: Modelli e-mail
 feature: REST API
-description: Utilizza l’API REST di Marketo Asset per eseguire query, creare, aggiornare, clonare, eliminare, approvare e verificare le dipendenze per i modelli e-mail.
+description: Utilizza Marketo Asset REST API per recuperare i modelli e-mail, gestirne il contenuto e lo stato di approvazione e controllare le dipendenze.
 exl-id: 50bb0047-d6ea-4c94-a900-18c37b17a147
 product_v2:
   - id: b27e5950-9033-45ac-9f86-eb22e567f615
@@ -15,41 +15,124 @@ subfeature_v2:
 role_v2:
   - id: c66ffd68-0f65-42bb-aa23-b4020f12e0bd
     internal-label: Admin
-source-git-commit: 5620f050ba834be3f6648650b5cc7d781ea394bf
+source-git-commit: 653aace6d3cef4cb20c1e395a52bc85a03d2ee12
 workflow-type: tm+mt
-source-wordcount: '307'
-ht-degree: 9%
+source-wordcount: '1390'
+ht-degree: 8%
 ---
 # Modelli e-mail
 
-[Riferimento endpoint modello e-mail](https://developer.adobe.com/marketo-apis/api/asset#tag/Email-Templates)
-
 I modelli e-mail definiscono la struttura e il layout riutilizzabile utilizzati per creare le e-mail.
 
-## Accesso
+Per lo schema API completo, consulta il [riferimento all&#39;endpoint del modello e-mail](https://developer.adobe.com/marketo-apis/api/asset#tag/Email-Templates-(New)).
 
-Gli endpoint descritti in questo articolo richiedono un token di accesso:
+I modelli e-mail creati con il nuovo e-mail designer possono essere visualizzati nelle risposte all&#39;endpoint del modello e-mail v1, ad esempio [Ottieni modelli e-mail](https://developer.adobe.com/marketo-apis/api/asset#operation/getEmailTemplatesUsingGET) (`GET /rest/asset/v1/emailTemplates.json`). Alcuni campi possono essere nulli o incompleti. Per informazioni dettagliate sulla risorsa, utilizza gli endpoint in questo articolo. Per elencare i modelli di posta elettronica, utilizzare l&#39;endpoint [filter](#filter) (`GET /rest/asset/v2/emailtemplate/filter`).
+
+I modelli e-mail sono identificati dalla relativa risorsa `id` (ad esempio, `699d693f27db741b95231274`). Utilizza questo ID nel percorso e nei campi seguenti:
+
+* `contentId`
+* `assetId`
+* `assetIds`
+
+L&#39;ID Marketo del modello viene restituito in `externalId`.
+
+## Intestazioni di richiesta {#access}
+
+Per autenticare le richieste, invia un token di accesso nell&#39;intestazione `Authorization`. Per ulteriori dettagli, vedere [Autenticazione](authentication.md). Le richieste richiedono anche l&#39;intestazione `x-app-type`, impostata su `marketo`:
 
 ```text
-?access_token=<access_token>
+Authorization: Bearer <access_token>
+x-app-type: marketo
 ```
 
-Le richieste richiedono anche l&#39;intestazione `x-app-type`:
+## Autorizzazioni
 
-```text
-x-app-type: <app-type>
-```
+Per gli utenti solo API, le autorizzazioni sono verificate per area di lavoro. Il ruolo API deve concedere l’autorizzazione nell’area di lavoro che contiene la risorsa.
+
+| Endpoint | Autorizzazione necessaria |
+| --- | --- |
+| [Ottieni modello e-mail per ID](https://developer.adobe.com/marketo-apis/api/asset#operation/getContentUsingGET_emailtemplate) | Assets di sola lettura o Assets di lettura e scrittura nell’area di lavoro del modello |
+| [Recupero in blocco dei modelli di posta elettronica](https://developer.adobe.com/marketo-apis/api/asset#operation/bulkGetUsingPOST_emailtemplate) | Assets di sola lettura o Assets di lettura e scrittura nell’area di lavoro di ciascun modello |
+| [Elenca modelli e-mail](https://developer.adobe.com/marketo-apis/api/asset#operation/filterContentUsingGET_emailtemplate) | Assets di sola lettura o Assets di lettura/scrittura nell&#39;area di lavoro richiesta o nell&#39;area di lavoro di `folderId` |
+| [Crea modello e-mail](https://developer.adobe.com/marketo-apis/api/asset#operation/createContentUsingPOST_emailtemplate) | Assets di lettura-scrittura nell’area di lavoro di destinazione |
+| [Aggiorna modello e-mail](https://developer.adobe.com/marketo-apis/api/asset#operation/updateContentUsingPOST_emailtemplate) | Assets di lettura-scrittura nell’area di lavoro del modello |
+| [Clona modello e-mail](https://developer.adobe.com/marketo-apis/api/asset#operation/cloneContentUsingPOST_emailtemplate) | Assets di lettura-scrittura sia nell&#39;area di lavoro del modello di origine che in quella di destinazione |
+| [Aggiorna stato modello e-mail](https://developer.adobe.com/marketo-apis/api/asset#operation/stateTransitionUsingPOST_emailtemplate) | Assets di lettura-scrittura nell’area di lavoro del modello |
+| [Elimina modello e-mail](https://developer.adobe.com/marketo-apis/api/asset#operation/deleteContentUsingPOST_emailtemplate) | Assets di lettura-scrittura nell’area di lavoro del modello |
+| [Modelli e-mail per eliminazione in blocco](https://developer.adobe.com/marketo-apis/api/asset#operation/bulkDeleteUsingPOST_emailtemplate) | Assets di lettura e scrittura nell’area di lavoro di ciascun modello |
+| [Ottieni Modello E-Mail Utilizzato Da](https://developer.adobe.com/marketo-apis/api/asset#operation/getContentUsedByUsingPOST_emailtemplate) | Assets di sola lettura o Assets di lettura/scrittura |
+| [Recupero in blocco dei modelli di posta elettronica utilizzati da](https://developer.adobe.com/marketo-apis/api/asset#operation/bulkUsedByUsingPOST_emailtemplate) | Assets di sola lettura o Assets di lettura/scrittura |
+
+Quando una richiesta fornisce `workspaceId` insieme a `folderId`, `workspaceId` deve corrispondere all&#39;area di lavoro di quella cartella.
+
+## Risposte
+
+Le risposte riuscite contengono `success`, `requestId` e, per la maggior parte degli endpoint, un `result`. La maggior parte degli endpoint restituisce `result` come array di [oggetti modello e-mail](#email-template-object). L&#39;endpoint del filtro restituisce invece un [oggetto page](#filter) e gli endpoint di eliminazione non restituiscono `result`.
+
+### Oggetto modello e-mail
+
+Gli oggetti modello e-mail contengono i campi seguenti:
+
+| Campo | Tipo | Descrizione |
+| --- | --- | --- |
+| `id` | stringa | ID risorsa del modello e-mail. |
+| `name` | stringa | Nome del modello e-mail. |
+| `description` | stringa | Descrizione del modello e-mail. |
+| `appType` | stringa | Tipo di applicazione della risorsa. |
+| `metadata` | oggetto | Informazioni di audit per la risorsa. Vedi [Metadati](#metadata). |
+| `status` | stringa | Stato del modello e-mail. |
+| `state` | stringa | Stato di questa versione del modello e-mail. |
+| `virtualId` | stringa | Identificatore condiviso da tutte le versioni del modello e-mail. |
+| `associatedStates` | array | Versioni/stati della risorsa (ad esempio, bozza o approvata). Ogni voce contiene `contentId`, `externalId` e `state`. |
+| `version` | intero | Numero di versione del modello e-mail. |
+| `appData` | oggetto | Posizione del modello e-mail. Contiene `editorType`, `folderId` e `workspaceId`. |
+| `externalId` | stringa | ID Marketo del modello e-mail. |
+| `scriptEngine` | stringa | Motore di script utilizzato per il modello e-mail. |
+| `data` | oggetto | Contenuto del modello e-mail. Contiene `html.body` (stringa), `text.body` (stringa) e `text.syncFromHtml` (booleano). Restituito da:<ul><li>Ottieni per ID</li><li>Recupero in blocco</li><li>Creare</li><li>Aggiornamento</li><li>Duplica</li><li>Aggiorna stato modello e-mail</li></ul>Non restituito dal filtro. |
+
+#### Metadati
+
+I metadati contengono i seguenti campi di audit:
+
+| Campo | Tipo |
+| --- | --- |
+| `createdBy` | stringa |
+| `createdAt` | stringa |
+| `createdById` | stringa |
+| `createdByAepId` | stringa |
+| `modifiedBy` | stringa |
+| `modifiedAt` | stringa |
+| `modifiedById` | stringa |
+| `modifiedByAepId` | stringa |
+
+### Errori
+
+Le risposte di errore contengono `success`, `requestId` e un array `errors`. Ogni voce può contenere i campi seguenti:
+
+| Campo | Tipo | Descrizione |
+| --- | --- | --- |
+| `key` | stringa | Chiave di errore. |
+| `message` | stringa | Messaggio di errore |
+| `code` | stringa | Codice di errore. |
+| `dynamicMessage` | stringa | Messaggio di errore con valori dinamici. |
+| `type` | stringa | Gravità della voce: `info`, `warning` o `error`. |
+| `source` | stringa | Origine della voce. Gli esempi includono:<ul><li>`validation`</li><li>`template`</li><li>`fragment`</li><li>`message_render`</li><li>`asset_publish`</li></ul> |
+| `errorMessage` | stringa | Messaggio di errore |
+| `errorPosition` | oggetto | Posizione nel contenuto a cui si riferisce la voce (per errori di script/convalida). |
 
 ## Query
 
-Puoi recuperare i metadati del modello e-mail per ID risorsa o con l’endpoint del filtro.
+Puoi recuperare i metadati del modello e-mail per ID risorsa, per un elenco di ID o con l’endpoint del filtro.
 
 ### Per ID
+
+Restituisce un singolo modello e-mail, incluso il relativo contenuto.
 
 #### Richiesta
 
 ```http
 GET /rest/asset/v2/emailtemplate/{id}
+x-app-type: marketo
 ```
 
 #### Risposta
@@ -57,233 +140,462 @@ GET /rest/asset/v2/emailtemplate/{id}
 ```json
 {
   "success": true,
-  "warnings": [],
-  "errors": [],
   "requestId": "14f9e#1900ab14001",
   "result": [
     {
-      "id": "19",
-      "name": "Base Newsletter Template",
-      "description": "Core responsive template",
-      "status": "draft"
+      "id": "699d693f27db741b95231274",
+      "name": "Cloned Email Template - 1",
+      "description": "Clone of original",
+      "appType": "marketo",
+      "metadata": {
+        "createdBy": "defaultUser",
+        "createdAt": "2026-02-24T09:02:55Z+0000",
+        "createdById": "apiuser@example.com",
+        "createdByAepId": "defaultUser",
+        "modifiedBy": "defaultUser",
+        "modifiedAt": "2026-02-24T09:02:55Z+0000",
+        "modifiedById": "apiuser@example.com",
+        "modifiedByAepId": "defaultUser"
+      },
+      "status": "draft",
+      "state": "draft",
+      "virtualId": "699d693f27db741b95231273",
+      "associatedStates": [
+        {
+          "contentId": "699d693f27db741b95231274",
+          "externalId": "1038",
+          "state": "draft"
+        }
+      ],
+      "version": 0,
+      "appData": {
+        "workspaceId": "1",
+        "folderId": "1360"
+      },
+      "externalId": "1038",
+      "scriptEngine": "VELOCITY",
+      "data": {
+        "html": {
+          "body": "<html><body><table><tr><td>Template content</td></tr></table></body></html>"
+        },
+        "text": {
+          "body": "Template content",
+          "syncFromHtml": true
+        }
+      }
     }
   ]
 }
 ```
+
+### Recupero in blocco
+
+Recupera più modelli e-mail per ID in un’unica richiesta, compreso il loro contenuto. `assetIds` è obbligatorio. Ogni richiesta accetta un massimo di 20 risorse.
+
+#### Richiesta
+
+```http
+POST /rest/asset/v2/emailtemplate/bulk/get
+Content-Type: application/json
+x-app-type: marketo
+```
+
+```json
+{
+  "assetIds": [
+    "699d693f27db741b95231274",
+    "699d693f27db741b95231280"
+  ]
+}
+```
+
+#### Risposta
+
+La risposta ha lo stesso formato di [Per ID](#by-id), con un [oggetto modello e-mail](#email-template-object) per risorsa in `result`.
 
 ### Filtro
 
 L’endpoint del filtro esegue ricerche all’interno di un’area di lavoro. Il parametro `workspaceId` è obbligatorio.
 
-Utilizzare questi parametri facoltativi per limitare o organizzare i risultati:
+| Parametro | Tipo | Descrizione |
+| --- | --- | --- |
+| `workspaceId` | stringa | Obbligatorio. Identificatore Workspace utilizzato per la richiesta di filtro. |
+| `folderId` | stringa | Filtra i risultati in una singola cartella o programma. |
+| `folderType` | stringa | Tipo di `folderId`: `Folder` o `Program`. |
+| `status` | array di stringhe | Parametro ripetuto che filtra per uno o più stati. |
+| `pageIndex` | intero | Indice di pagina a base zero per risultati impaginati. |
+| `pageSize` | intero | Numero massimo di risultati da restituire per pagina. Il valore massimo è 50. |
+| `createdAtStart` | stringa | Restituisce le risorse create in corrispondenza o dopo questa marca temporale. |
+| `createdAtEnd` | stringa | Restituisce le risorse create in corrispondenza o prima di questa marca temporale. |
+| `modifiedAtStart` | stringa | Restituisce le risorse modificate in corrispondenza o dopo questa marca temporale. |
+| `modifiedAtEnd` | stringa | Restituisce le risorse modificate in corrispondenza o prima di questa marca temporale. |
+| `name` | stringa | Filtra i risultati per nome del modello e-mail. |
+| `sortKey` | stringa | Seleziona il campo utilizzato per ordinare i risultati. |
+| `sortOrder` | stringa | Imposta la direzione di ordinamento: `ASC` o `DESC`. |
+| `isCreatedByMe` | booleano | Limita i risultati alle risorse create dall&#39;utente corrente. |
+| `isModifiedByMe` | booleano | Limita i risultati all&#39;ultima modifica apportata dall&#39;utente corrente alle risorse. |
+| `scriptEngine` | stringa | Filtra i risultati in base alla configurazione del motore di script. |
+| `isValueNonNullable` | stringa | Filtri basati sul fatto che il valore non sia nullable. |
+| `includeArchived` | booleano | Include nei risultati le risorse archiviate. |
 
-- Cartella: `folderId` o `folderIds` ripetuto
-- Stato: ripetuto `status`
-- Paginazione: `pageIndex` e `pageSize`
-- Creazione: `createdBy`, `createdAtStart`, `createdAtEnd` e `isCreatedByMe`
-- Modifica: `modifiedBy`, `modifiedAtStart`, `modifiedAtEnd` e `isModifiedByMe`
-- Proprietà modello: `name`, `scriptEngine` e `isValueNonNullable`
-- Ordinamento: `sortKey` e `sortOrder`
-- Contenuto archiviato: `includeArchived`
+Per trovare un modello per nome, utilizzare il parametro `name`.
 
 #### Richiesta
 
 ```http
-GET /rest/asset/v2/emailtemplate/filter?workspaceId=1001&name=Newsletter&pageIndex=0&pageSize=20
+GET /rest/asset/v2/emailtemplate/filter?workspaceId=1&folderId=1360&folderType=Folder&pageIndex=0&pageSize=20
+x-app-type: marketo
 ```
 
 #### Risposta
 
+`result` è un oggetto pagina contenente `totalItems`, `pageSize`, `currentPage` e un array `items` di [oggetti modello e-mail](#email-template-object). Gli elementi non includono `data`.
+
 ```json
 {
   "success": true,
-  "warnings": [],
-  "errors": [],
   "requestId": "33c4#1900ab1402f",
-  "result": [
-    {
-      "id": "19",
-      "name": "Base Newsletter Template",
-      "status": "draft"
-    }
-  ]
+  "result": {
+    "totalItems": 1,
+    "pageSize": 20,
+    "currentPage": 0,
+    "items": [
+      {
+        "id": "699d693f27db741b95231274",
+        "name": "Cloned Email Template - 1",
+        "description": "Clone of original",
+        "appType": "marketo",
+        "metadata": {
+          "createdBy": "defaultUser",
+          "createdAt": "2026-02-24T09:02:55Z+0000",
+          "createdById": "apiuser@example.com",
+          "createdByAepId": "defaultUser",
+          "modifiedBy": "defaultUser",
+          "modifiedAt": "2026-02-24T09:02:55Z+0000",
+          "modifiedById": "apiuser@example.com",
+          "modifiedByAepId": "defaultUser"
+        },
+        "status": "draft",
+        "state": "draft",
+        "virtualId": "699d693f27db741b95231273",
+        "associatedStates": [
+          {
+            "contentId": "699d693f27db741b95231274",
+            "externalId": "1038",
+            "state": "draft"
+          }
+        ],
+        "version": 0,
+        "appData": {
+          "workspaceId": "1",
+          "folderId": "1360"
+        },
+        "externalId": "1038",
+        "scriptEngine": "VELOCITY"
+      }
+    ]
+  }
 }
 ```
 
-Utilizzare il parametro `name` quando è necessario trovare un modello per nome.
-
 ## Creare
 
-Crea un modello e-mail inviando un payload JSON. `name` e `appData` sono obbligatori. `appData` deve includere almeno `folderId` o `workspaceId`.
+Per creare un modello e-mail, invia un payload JSON. `name` e `appData` sono obbligatori. `appData` deve includere almeno uno di `folderId` o `workspaceId`.
+
+### Crea campi
+
+La richiesta accetta i campi seguenti:
+
+| Campo | Tipo | Descrizione |
+| --- | --- | --- |
+| `name` | stringa | Obbligatorio. Nome del modello e-mail. |
+| `description` | stringa | Descrizione del modello e-mail. |
+| `appData` | oggetto | Obbligatorio. Dove è archiviato il modello e come è modificato: `editorType`, `folderId`, `workspaceId`. |
+| `data` | oggetto | Contenuto modello e-mail: `html.body`, `text.body`, `text.syncFromHtml`. |
+| `editorContext` | oggetto | Contesto editor: `dynamicContent`. |
 
 ### Richiesta
 
 ```http
 POST /rest/asset/v2/emailtemplate
 Content-Type: application/json
+x-app-type: marketo
 ```
 
 ```json
 {
-  "name": "Base Newsletter Template",
+  "name": "Newsletter Template",
   "description": "Core responsive template",
   "appData": {
-    "workspaceId": "1001",
-    "folderId": "15",
-    "editorType": "emailTemplate"
+    "workspaceId": "1",
+    "folderId": "1360"
   },
-  "themeId": "42"
+  "data": {
+    "html": {
+      "body": "<html><body><table><tr><td>Template content</td></tr></table></body></html>"
+    },
+    "text": {
+      "syncFromHtml": true
+    }
+  }
 }
 ```
 
 ### Risposta
 
-```json
-{
-  "success": true,
-  "warnings": [],
-  "errors": [],
-  "requestId": "a99f#1900ab1407e",
-  "result": [
-    {
-      "id": "1022",
-      "name": "Base Newsletter Template",
-      "status": "draft"
-    }
-  ]
-}
-```
-
-Il corpo della richiesta può includere anche `data`, `editorContext`, `appType` e `status`.
-
-### Crea campi
-
-`appData` identifica la posizione in cui è memorizzato il modello e la modalità di modifica.
-
-È possibile utilizzare `themeId` per associare un tema al modello, se applicabile.
+Restituisce il modello e-mail creato come [oggetto modello e-mail](#email-template-object), nello stesso formato di [Per ID](#by-id).
 
 ## Aggiornamento
 
-Aggiorna un modello per ID risorsa.
+Per aggiornare un modello, specifica il relativo ID risorsa e invia i campi da modificare. Tutte le proprietà sono facoltative. La richiesta accetta i campi seguenti, come descritto in [Crea](#create):
+
+* `name`
+* `description`
+* `data`
+* `editorContext`
 
 ### Richiesta
 
 ```http
 POST /rest/asset/v2/emailtemplate/{id}/update
 Content-Type: application/json
+x-app-type: marketo
 ```
 
 ```json
 {
-  "name": "Base Newsletter Template v2",
-  "description": "Updated responsive template",
-  "appData": {
-    "folderId": "15"
-  }
+  "name": "Newsletter Template v2",
+  "description": "Updated responsive template"
 }
 ```
 
 ### Risposta
 
-```json
-{
-  "success": true,
-  "warnings": [],
-  "errors": [],
-  "requestId": "cf10#1900ab140b3",
-  "result": [
-    {
-      "id": "1022"
-    }
-  ]
-}
-```
+Restituisce il modello e-mail aggiornato come [oggetto modello e-mail](#email-template-object), nello stesso formato di [Per ID](#by-id).
 
 ## Gestisci stato
 
-I modelli e-mail utilizzano una bozza e un ciclo di vita approvato. Utilizza l’endpoint di transizione dello stato per approvare un modello, annullarne l’approvazione, scartare una bozza o crearne una nuova.
+I modelli e-mail utilizzano una bozza e un ciclo di vita approvato. Per modificare lo stato di approvazione di un modello, utilizza l’endpoint di transizione dello stato. `contentId` e `action` sono obbligatori.
 
 I valori `action` validi sono:
 
-- `approve`
-- `unapprove`
-- `discard`
-- `create_draft`
+* `approve`
+* `unapprove`
+* `discard`
+* `create_draft`
 
 ### Richiesta
 
 ```http
 POST /rest/asset/v2/emailtemplate/state/transition
 Content-Type: application/json
+x-app-type: marketo
 ```
-
-### Risposta
 
 ```json
 {
-  "contentId": "1022",
+  "contentId": "699d693f27db741b95231274",
   "action": "approve"
 }
 ```
 
+### Risposta
+
+Restituisce il modello e-mail dopo la transizione come [oggetto modello e-mail](#email-template-object), nello stesso formato di [Per ID](#by-id).
+
 ## Duplica
 
-Utilizza l’endpoint clone per creare una copia di un modello esistente.
+Per creare una copia di un modello esistente, utilizza l’endpoint clone. `assetId`, `newAsset.name` e `newAsset.appData` sono obbligatori. `newAsset.description` è facoltativo.
+
+`newAsset.appData` identifica la cartella o l&#39;area di lavoro di destinazione. Deve includere almeno uno di `folderId` o `workspaceId`. Se vengono forniti entrambi, `workspaceId` deve corrispondere all&#39;area di lavoro della cartella.
 
 ### Richiesta
 
 ```http
 POST /rest/asset/v2/emailtemplate/clone
 Content-Type: application/json
+x-app-type: marketo
 ```
-
-### Risposta
 
 ```json
 {
-  "assetId": "1022",
+  "assetId": "699d693f27db741b95231274",
   "newAsset": {
-    "name": "Base Newsletter Template Copy",
-    "description": "Cloned template"
+    "name": "Cloned Email Template - 2",
+    "description": "Clone of original",
+    "appData": {
+      "workspaceId": "1",
+      "folderId": "1360"
+    }
   }
 }
 ```
 
+### Risposta
+
+Restituisce il nuovo modello e-mail come [oggetto modello e-mail](#email-template-object), nello stesso formato di [Per ID](#by-id).
+
 ## Elimina
 
-Elimina un modello per ID risorsa.
+Per eliminare un modello, specifica il relativo ID risorsa.
 
 ### Richiesta
 
 ```http
 POST /rest/asset/v2/emailtemplate/{id}/delete
 Content-Type: application/json
+x-app-type: marketo
 ```
 
-Questo endpoint accetta l’ID del modello nel percorso e non definisce il corpo di una richiesta.
+Questo endpoint accetta l’ID del modello nel percorso e non definisce un corpo della richiesta.
+
+### Risposta
+
+```json
+{
+  "success": true,
+  "requestId": "5b2e#1900ab140d1"
+}
+```
+
+### Eliminazione in blocco
+
+Elimina più modelli e-mail per ID in una singola richiesta. `assetIds` è obbligatorio. Ogni richiesta accetta un massimo di 20 risorse.
+
+Per eliminare le risorse anche se vi fanno riferimento altre risorse, impostare `ignoreUsedBy` su `true`.
+
+#### Richiesta
+
+```http
+POST /rest/asset/v2/emailtemplate/bulk/delete
+Content-Type: application/json
+x-app-type: marketo
+```
+
+```json
+{
+  "assetIds": [
+    "699d693f27db741b95231274",
+    "699d693f27db741b95231280"
+  ],
+  "ignoreUsedBy": false
+}
+```
+
+#### Risposta
+
+```json
+{
+  "success": true,
+  "requestId": "7a3c#1900ab140e2"
+}
+```
 
 ## Utilizzato da
 
-Utilizza l&#39;endpoint `usedby` per recuperare le risorse che fanno riferimento a un determinato modello.
+Per recuperare le risorse che fanno riferimento a un modello, utilizza l&#39;endpoint `usedby`. `assetId` è obbligatorio. `pageIndex`, `pageSize` e `type` sono facoltativi.
 
 ### Richiesta
 
 ```http
 POST /rest/asset/v2/emailtemplate/usedby
 Content-Type: application/json
+x-app-type: marketo
 ```
-
-### Risposta
 
 ```json
 {
-  "assetId": "1022",
+  "assetId": "699d693f27db741b95231274",
   "pageIndex": 0,
   "pageSize": 20,
   "type": "all"
 }
 ```
 
+### Risposta
+
+`result` è un array di risorse di riferimento. Ogni voce contiene i campi seguenti:
+
+* `id`
+* `name`
+* `appData`, contenente `editorType`, `folderId` e `workspaceId`
+* `channel`
+* `contentType`
+* `externalId`
+
+`pageDetails` contiene `totalItems`, `pageSize` e `currentPage`.
+
+```json
+{
+  "success": true,
+  "requestId": "9d4f#1900ab140f3",
+  "result": [
+    {
+      "id": "6a3d138255aab02cd7ace5fc",
+      "name": "Test email",
+      "appData": {
+        "workspaceId": "1",
+        "folderId": "11715"
+      },
+      "channel": "email",
+      "contentType": "email",
+      "externalId": "146"
+    }
+  ],
+  "pageDetails": {
+    "totalItems": 1,
+    "pageSize": 20,
+    "currentPage": 0
+  }
+}
+```
+
+### Bulk utilizzato da
+
+Restituisce un valore che indica se viene utilizzato ogni modello di posta elettronica specificato e il numero di posizioni in cui viene utilizzato (`count`). Non restituisce le risorse di riferimento stesse. `assetIds` è obbligatorio. Ogni richiesta accetta un massimo di 50 risorse.
+
+#### Richiesta
+
+```http
+POST /rest/asset/v2/emailtemplate/bulk/usedby
+Content-Type: application/json
+x-app-type: marketo
+```
+
+```json
+{
+  "assetIds": [
+    "699d693f27db741b95231274",
+    "699d693f27db741b95231280"
+  ]
+}
+```
+
+#### Risposta
+
+```json
+{
+  "success": true,
+  "requestId": "b15e#1900ab14104",
+  "result": [
+    {
+      "id": "699d693f27db741b95231274",
+      "name": "Cloned Email Template - 1",
+      "count": 1,
+      "used": true
+    },
+    {
+      "id": "699d693f27db741b95231280",
+      "name": "Cloned Email Template - 2",
+      "count": 0,
+      "used": false
+    }
+  ]
+}
+```
+
 ## Note
 
-Gli endpoint di query restituiscono i metadati della risorsa. Utilizza il riferimento all’endpoint per lo schema di risposta completo ed eventuali proprietà specifiche dell’ambiente.
+* Le funzioni di recupero in blocco e di eliminazione in blocco accettano un massimo di 20 risorse per richiesta. Il valore Bulk utilizzato da accetta un massimo di 50.
+* Il valore massimo dell&#39;endpoint del filtro `pageSize` è 50.
+* Utilizza il [riferimento endpoint](https://developer.adobe.com/marketo-apis/api/asset#tag/Email-Templates-(New)) per lo schema completo dei campi disponibili.
