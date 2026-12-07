@@ -21,9 +21,9 @@ role_v2:
 topic_v2:
   - id: a004cc84-67b9-4a33-a3a7-8ec7273ef4dc
     internal-label: Metadata
-source-git-commit: 5620f050ba834be3f6648650b5cc7d781ea394bf
+source-git-commit: 653aace6d3cef4cb20c1e395a52bc85a03d2ee12
 workflow-type: tm+mt
-source-wordcount: '1740'
+source-wordcount: '1738'
 ht-degree: 0%
 ---
 # Attività
@@ -373,7 +373,7 @@ Ogni tipo di attività personalizzata richiede un nome visualizzato, un nome API
 
 - **Nome filtro:** Specificare un nome univoco leggibile per la terza persona nel tempo passato, ad esempio &quot;Partecipazione a un evento&quot;. I partner LaunchPoint devono includere il nome della loro azienda, ad esempio &quot;Webinar Partecipato - Azienda Acme&quot;.
 
-- **Attributo primario:** Selezionare il campo più significativo per il tipo di attività. Per un’attività &quot;Evento partecipato&quot;, questo campo è il nome dell’evento. L’attributo primario viene visualizzato per impostazione predefinita come parametro in ogni trigger o filtro per il tipo di attività. Il relativo valore viene visualizzato anche nel registro attività di una persona senza richiedere un drill-down dell’attività.
+- **Attributo primario:** Select il campo più significativo per il tipo di attività. Per un’attività &quot;Evento partecipato&quot;, questo campo è il nome dell’evento. L’attributo primario viene visualizzato per impostazione predefinita come parametro in ogni trigger o filtro per il tipo di attività. Il relativo valore viene visualizzato anche nel registro attività di una persona senza richiedere un drill-down dell’attività.
 
 Un nuovo tipo di attività personalizzata viene creato come bozza. Approva il tipo prima di aggiungere record di attività di quel tipo. Gli aggiornamenti si applicano alla versione bozza e devono essere approvati prima di essere visualizzati nella versione live. Dopo l’approvazione e l’utilizzo di un tipo di attività personalizzato, i campi precedenti non possono essere modificati.
 
@@ -668,7 +668,15 @@ Utilizza oggetti personalizzati per i record relativi alla persona che possono e
 
 Il membro di input è un array di oggetti attività. Puoi inviare un massimo di 300 record di attività alla volta.
 
-I membri `leadId`, `activityDate`, `activityTypeId`, `primaryAttributeValue` e gli attributi sono obbligatori. L&#39;array di attributi deve contenere l&#39;attributo non primario. Specificalo con un nome (nome campo) o un apiName (nome API) e un valore per il valore da impostare.
+Ogni attività di input richiede i campi seguenti:
+
+* `leadId`
+* `activityDate`
+* `activityTypeId`
+* `primaryAttributeValue`
+* `attributes`
+
+Per impostare un attributo secondario, includerlo nell&#39;array `attributes` con `apiName` (il nome API dell&#39;attributo) e `value`. Utilizzare `apiName`, non il nome visualizzato o un campo `name`.
 
 ```http
 POST /rest/v1/activities/external.json
