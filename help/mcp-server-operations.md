@@ -133,7 +133,7 @@ Scegliere un&#39;attività e anteporre l&#39;istruzione condivisa.
 
 ### Rapporto sull&#39;acquisizione di lead
 
-&quot;Genera un report di acquisizione e coinvolgimento lead di sola lettura per l&#39;area di lavoro o l&#39;ambito ] per i 90 giorni che terminano alle [date e ore, incluso il fuso orario]. [Utilizza [fuso orario per la generazione di rapporti] per i gruppi settimanali.
+&quot;Genera un report di acquisizione e coinvolgimento lead di sola lettura per l&#39;area di lavoro o l&#39;ambito &rbrack; per i 90 giorni che terminano alle [date e ore, incluso il fuso orario]. &lbrack;Utilizza [fuso orario per la generazione di rapporti] per i gruppi settimanali.
 
 1. Conferma campi, tipi di attività e ambito. Segnala le restrizioni di ambito non supportate anziché includere dati non correlati.
 1. Estrai lead per tempo di creazione in blocchi di massimo 31 giorni. Accoda ed esegui il polling dei processi con backoff limitato, quindi recupera i file. Deduplica per ID lead e applica la finestra UTC.
@@ -152,7 +152,7 @@ Scegliere un&#39;attività e anteporre l&#39;istruzione condivisa.
 
 ### Esaminare un percorso di lead
 
-&quot;Crea una panoramica dell&#39;interazione di sola lettura di 90 giorni per l&#39;e-mail o l&#39;ID ] del lead [, che termina alle [date e ore, incluso il fuso orario], facoltativamente limitato all&#39;[ambito del programma].
+&quot;Crea una panoramica dell&#39;interazione di sola lettura di 90 giorni per l&#39;e-mail o l&#39;ID &rbrack; del lead &lbrack;, che termina alle [date e ore, incluso il fuso orario], facoltativamente limitato all&#39;[ambito del programma].
 
 1. Risolvi l’ID lead e i tipi di attività disponibili. Chiedi a quale persona controllare se l&#39;e-mail corrisponde a più ID.
 1. Recupera le interazioni registrate, incluse le attività di programma ed elenco. Includi le modifiche del ciclo di vita o del punteggio solo se disponibili.
