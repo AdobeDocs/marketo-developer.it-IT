@@ -34,10 +34,10 @@ role_v2:
 topic_v2:
   - id: bbbea26f-9621-49eb-9ab8-e06fb3bbce8c
     internal-label: Artificial intelligence
-source-git-commit: bb542198749449d8e6b3281e76c8624ad488141c
+source-git-commit: 65731bff35cc3480b29193e745d0d38096696787
 workflow-type: tm+mt
-source-wordcount: '2485'
-ht-degree: 0%
+source-wordcount: '2548'
+ht-degree: 1%
 ---
 
 # Server MCP [!DNL Marketo Engage]
@@ -46,11 +46,9 @@ Model Context Protocol (MCP) è uno standard aperto che collega gli strumenti di
 
 Quando lo strumento di intelligenza artificiale chiama il server MCP, il server utilizza le credenziali in tale richiesta per eseguire la chiamata API REST corrispondente. Non è necessario installare, distribuire o eseguire software lato server.
 
-Per ulteriori informazioni sulla gestione dei dati con Marketo AI e il server Marketo Engage MCP, vedere la pagina [Informazioni sui dati](https://experienceleague.adobe.com/it/docs/marketo/using/product-docs/marketo-ai/data-information).
-
 >[!IMPORTANT]
 >
->Il Model Context Protocol (MCP) è uno standard open source emergente e può presentare rischi per la sicurezza o l&#39;affidabilità. Le integrazioni server MCP di Adobe e la relativa documentazione vengono fornite &quot;così come sono&quot;, senza garanzie di alcun tipo.
+>Il Model Context Protocol (MCP) è uno standard open source emergente e presenta rischi per la sicurezza o l&#39;affidabilità. Le integrazioni server MCP di Adobe e la relativa documentazione vengono fornite &quot;così come sono&quot;, senza garanzie di alcun tipo.
 >La connessione di client o server MCP ai prodotti Adobe è una configurazione scelta dal cliente e i clienti sono responsabili della valutazione della sicurezza e dell’idoneità di qualsiasi integrazione MCP. Adobe non è responsabile dei problemi derivanti da configurazione errata, utilizzo errato di MCP, vulnerabilità in implementazioni di terze parti o azioni non intenzionali eseguite tramite flussi di lavoro abilitati per MCP.
 >Per ridurre i rischi, Adobe incoraggia a testare le integrazioni in un ambiente sandbox prima di utilizzarle in modo produttivo e a rivedere e convalidare attentamente tutte le azioni e le risposte avviate da MCP prima di confermarle o di fare affidamento su di esse.
 
@@ -85,7 +83,7 @@ Comprendere l’ambito di MCP consente di impostare le aspettative prima di coll
 
 **MCP non:**
 
-* Utilizza, ospita o esegui qualsiasi modello di intelligenza artificiale o apprendimento automatico. Tutta l’elaborazione di IA avviene nello strumento di IA, non in MCP
+* Utilizza, ospita o esegui qualsiasi modello di intelligenza artificiale o apprendimento automatico. Lo strumento di intelligenza artificiale esegue tutte le operazioni di elaborazione dell’intelligenza artificiale, non MCP
 * Formazione o apprendimento da qualsiasi dato, inclusi i dati dei clienti
 * Genera previsioni, consigli o decisioni. Il processo decisionale è responsabilità dello strumento di IA a valle o dell&#39;utente
 * Memorizza o mantieni credenziali, dati di richiesta o stato di sessione tra le richieste
@@ -98,7 +96,7 @@ Le richieste e le risposte MCP possono includere dati a livello di lead e inform
 * Un&#39;istanza [!DNL Marketo] con accesso REST API abilitato
 * Accesso MCP abilitato per l’ID account Munchkin
 * Accesso amministratore per creare credenziali API in [!DNL Marketo] LaunchPoint
-* Un client di intelligenza artificiale compatibile con MCP che supporta intestazioni di richiesta HTTP e personalizzate semplificabili o il bridge Claude Desktop descritto di seguito
+* Un client di intelligenza artificiale compatibile con MCP che supporta intestazioni di richiesta HTTP e personalizzate semplificabili
 * Accesso di rete all&#39;URL del server MCP: `https://marketo-mcp.adobe.io/mcp`
 
 ## Ottieni credenziali Marketo
@@ -114,8 +112,8 @@ Se ne hai già uno, passa a [Configura il tuo strumento di intelligenza artifici
 ### ID client e segreto client
 
 1. Vai a **[!UICONTROL Admin]** > **[!UICONTROL LaunchPoint]**.
-1. Seleziona il servizio API. Se non ne hai uno, seleziona **[!UICONTROL New]** > **[!UICONTROL New Service]**, scegli **[!UICONTROL Custom]** come tipo di servizio e assegna un utente API dedicato.
-1. Selezionare **[!UICONTROL View Details]** e copiare i valori **[!UICONTROL Client ID]** e **[!UICONTROL Client Secret]**.
+1. Select il tuo servizio API. Se non ne hai uno, seleziona **[!UICONTROL New]** > **[!UICONTROL New Service]**, scegli **[!UICONTROL Custom]** come tipo di servizio e assegna un utente API dedicato.
+1. Select **[!UICONTROL View Details]** e copia i valori **[!UICONTROL Client ID]** e **[!UICONTROL Client Secret]**.
 
 ### ID account Munchkin
 
@@ -134,35 +132,27 @@ Le configurazioni variano leggermente a seconda dello strumento. In questa sezio
 
 >[!TAB Claude Desktop]
 
-### Claude Desktop {#claude-desktop}
+### Claude Desktop/Web {#claude-desktop}
 
-Per connettersi a Claude Desktop, scarica [marketo-mcp-bridge.zip](assets/marketo-mcp-bridge.zip) e decomprimi. Posiziona `marketo-mcp-bridge.mjs` in una posizione nota e utilizza il relativo percorso assoluto nella configurazione seguente.
+Claude si connette direttamente al server MCP ospitato. Non è necessario installare Node.js, scaricare un bridge o modificare `claude_desktop_config.json`.
 
-È inoltre necessaria una versione LTS supportata di Node.js installata nel computer. Il bridge non richiede pacchetti npm aggiuntivi.
+1. Vai a **[!UICONTROL Customize]** > **[!UICONTROL Connectors]**.
+1. Select **[!UICONTROL Add]** > **[!UICONTROL Add custom connector]**.
+1. Immettere `https://marketo-mcp.adobe.io/mcp`, quindi selezionare **[!UICONTROL Continue]**.
+1. Immettere un nome di connettore e selezionare **[!UICONTROL No sign-in]** per il metodo di accesso.
+1. In **[!UICONTROL Other options]**, selezionare **[!UICONTROL Add extra header]**, scorrere fino a Intestazione personalizzata... e aggiungere ogni intestazione richiesta:
 
-1. Apri Claude Desktop.
-1. Apri `claude_desktop_config.json`. In macOS, il file si trova in `~/Library/Application Support/Claude/`. In Windows è in `%APPDATA%\Claude\`. Nelle versioni con il menu delle impostazioni per gli sviluppatori, seleziona **[!UICONTROL Settings]** > **[!UICONTROL Developer]** > **[!UICONTROL Edit Config]** per aprirlo.
-1. Aggiungere la voce seguente in `mcpServers`, mantenendo le impostazioni esistenti. Sostituisci il percorso e i segnaposto delle credenziali con i valori:
+   | Intestazione | Valore |
+   | ------ | ----- |
+   | `X-Marketo-Client-Id` | ID client |
+   | `X-Marketo-Client-Secret` | Segreto client |
+   | `X-Marketo-Munchkin-Id` | ID del tuo account Munchkin |
 
-```json
-{
-  "mcpServers": {
-    "marketo-mcp": {
-      "command": "node",
-      "args": ["/path/to/marketo-bridge/marketo-mcp-bridge.mjs"],
-      "env": {
-        "MARKETO_MCP_PROD_CLIENT_ID": "<your-client-id>",
-        "MARKETO_MCP_PROD_CLIENT_SECRET": "<your-client-secret>",
-        "MARKETO_MCP_PROD_MUNCHKIN_ID": "<your-munchkin-id>"
-      }
-    }
-  }
-}
-```
+1. Seleziona **[!UICONTROL Add]**.
 
-1. Riavviare Claude Desktop.
+Per i piani Team ed Enterprise, un proprietario o un amministratore autorizzato deve aggiungere il connettore in **[!UICONTROL Organization settings]** > **[!UICONTROL Connectors]** prima che i membri possano connettersi ad esso. Se Claude non approva un nome di intestazione personalizzato, contatta il supporto Antropico per richiedere l’approvazione.
 
-Se Claude Desktop non riesce a trovare Node.js, sostituisci `node` in `command` con il percorso assoluto del tuo eseguibile Node.js. Per ulteriori informazioni, vedere [Connessione ai server MCP locali](https://modelcontextprotocol.io/docs/develop/connect-local-servers){target="_blank"}.
+Dopo aver aggiunto il connettore, abilitarlo dal compositore chat per ogni conversazione in cui si desidera utilizzarlo. Consulta la [Guida del connettore MCP remoto di Claude](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp){target="_blank"}.
 
 >[!TAB Cursore]
 
@@ -185,7 +175,7 @@ Aggiungi la voce `marketo` in `mcpServers` in `~/.cursor/mcp.json` per il tuo ac
 }
 ```
 
-Verificare che il server sia acceso nelle impostazioni MCP del client. Per ulteriori informazioni, vedere [Configurazione MCP cursore](https://cursor.com/docs/context/mcp){target="_blank"}.
+Verificare che il server sia acceso nelle impostazioni MCP del client. Consulta la [Guida MCP del cursore](https://docs.grok.com/build/agents-window/mcp){target="_blank"}.
 
 >[!TAB CLI codice Claude]
 
@@ -201,7 +191,7 @@ claude mcp add --transport http marketo \
   --header "X-Marketo-Munchkin-Id: YOUR-MUNCHKIN-ID"
 ```
 
-Il comando aggiunge il server per il progetto corrente e l&#39;account utente. Per renderla disponibile in più progetti, aggiungere `--scope user`. In Claude Code, eseguire `/mcp` per verificare la connessione. Per ulteriori informazioni, vedere [Configurazione MCP codice Claude](https://code.claude.com/docs/en/mcp){target="_blank"}.
+Il comando aggiunge il server per il progetto corrente e l&#39;account utente. Per renderla disponibile in più progetti, aggiungere `--scope user`. Per verificare la connessione in Claude Code, eseguire `/mcp`. Consulta la Guida MCP di [Claude Code](https://code.claude.com/docs/en/mcp){target="_blank"}.
 
 Il comando memorizza i valori di intestazione forniti nella configurazione client.
 
@@ -223,30 +213,13 @@ X-Marketo-Munchkin-Id = "MARKETO_MUNCHKIN_ID"
 
 Impostare `MARKETO_CLIENT_ID`, `MARKETO_CLIENT_SECRET` e `MARKETO_MUNCHKIN_ID` nell&#39;ambiente del processo che esegue Codex. I valori in `env_http_headers` sono nomi di variabili di ambiente, non credenziali.
 
-Avviare una nuova sessione Codex ed eseguire `/mcp` per verificare la connessione. Per ulteriori informazioni, vedere [Configurazione MCP Codex](https://developers.openai.com/codex/mcp){target="_blank"}.
+Avviare una nuova sessione Codex ed eseguire `/mcp` per verificare la connessione. Consulta la Guida di [OpenAI Codex MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli){target="_blank"}.
 
 >[!TAB CLI Gemini]
 
 ### CLI Gemini
 
-Per aggiungere il server MCP [!DNL Marketo Engage] a Gemini CLI, aggiungere la seguente voce `mcpServers` a `.gemini/settings.json` nella directory del progetto o `~/.gemini/settings.json` per l&#39;account utente. Mantenere le impostazioni esistenti e sostituire i segnaposto delle credenziali con i valori.
-
-```json
-{
-  "mcpServers": {
-    "marketo": {
-      "httpUrl": "https://marketo-mcp.adobe.io/mcp",
-      "headers": {
-        "X-Marketo-Client-Id": "YOUR-CLIENT-ID",
-        "X-Marketo-Client-Secret": "YOUR-CLIENT-SECRET",
-        "X-Marketo-Munchkin-Id": "YOUR-MUNCHKIN-ID"
-      }
-    }
-  }
-}
-```
-
-In alternativa, impostare `MARKETO_CLIENT_ID`, `MARKETO_CLIENT_SECRET` e `MARKETO_MUNCHKIN_ID` nell&#39;ambiente della shell ed eseguire il comando seguente. La shell espande le variabili prima che CLI memorizzi i valori di intestazione nella configurazione utente:
+Per aggiungere il server MCP [!DNL Marketo Engage] alla configurazione utente, impostare `MARKETO_CLIENT_ID`, `MARKETO_CLIENT_SECRET` e `MARKETO_MUNCHKIN_ID` nell&#39;ambiente shell. Quindi esegui il seguente comando:
 
 ```bash
 gemini mcp add --transport http -s user marketo https://marketo-mcp.adobe.io/mcp \
@@ -257,13 +230,34 @@ gemini mcp add --transport http -s user marketo https://marketo-mcp.adobe.io/mcp
 
 I valori di intestazione salvati sono credenziali, non riferimenti a variabili di ambiente. Proteggere il file di configurazione e non eseguirne il commit nel controllo delle versioni.
 
-Riavviare la sessione ed eseguire `/mcp` per verificare la connessione. Per ulteriori informazioni, vedere [Configurazione MCP CLI Gemini](https://geminicli.com/docs/tools/mcp-server/){target="_blank"}.
+Per aggiungere il server a un progetto, omettere `-s user` ed eseguire il comando dalla directory del progetto. Per configurare manualmente il server, aggiungere gli stessi valori di server e intestazione in `mcpServers` in `.gemini/settings.json` o `~/.gemini/settings.json`.
+
+Riavviare la sessione ed eseguire `/mcp` per verificare la connessione. Consulta la Guida MCP di [Gemini CLI](https://geminicli.com/docs/tools/mcp-server/){target="_blank"}.
 
 >[!TAB Codice VS con Copilot GitHub]
 
 ### Codice VS con GitHub Copilot {#vscode}
 
-Utilizza la configurazione del Copilot portatile per le versioni più recenti di Codice VS. Aggiungere la seguente voce in `mcpServers` in `~/.copilot/mcp-config.json` o `$COPILOT_HOME/mcp-config.json` se si imposta `COPILOT_HOME`. Mantieni i server esistenti:
+Per aggiungere il server a Copilot con la configurazione guidata:
+
+1. In una sessione di chat Copilot, selezionare l&#39;interfaccia Copilot.
+1. Eseguire **[!UICONTROL Chat: Open Customizations]**, quindi selezionare **[!UICONTROL MCP Servers]** > **[!UICONTROL Add Server]**.
+1. Immettere un nome di server e `https://marketo-mcp.adobe.io/mcp`.
+1. Select **[!UICONTROL HTTP]** e scegliere **[!UICONTROL Global]** > **[!UICONTROL Copilot Global]**.
+1. Aggiungi le tre intestazioni richieste:
+
+   | Intestazione | Valore |
+   | ------ | ----- |
+   | `X-Marketo-Client-Id` | `${MARKETO_CLIENT_ID}` |
+   | `X-Marketo-Client-Secret` | `${MARKETO_CLIENT_SECRET}` |
+   | `X-Marketo-Munchkin-Id` | `${MARKETO_MUNCHKIN_ID}` |
+
+1. Impostare le tre variabili di ambiente nell&#39;ambiente che esegue Codice VS o nell&#39;host remoto.
+1. Salva la configurazione e avvia una nuova sessione Copilot.
+
+Esaminare eventuali richieste di attendibilità del server. Chiedere quindi a Copilot di elencare i canali disponibili [!DNL Marketo] per verificare la connessione.
+
+Per configurare il server senza la configurazione guidata, aggiungere questa voce a `mcpServers` in `~/.copilot/mcp-config.json` o in `$COPILOT_HOME/mcp-config.json` se si imposta `COPILOT_HOME`. Mantieni i server esistenti:
 
 ```json
 {
@@ -282,11 +276,7 @@ Utilizza la configurazione del Copilot portatile per le versioni più recenti di
 }
 ```
 
-Impostare le tre variabili di ambiente nell&#39;ambiente che esegue Codice VS o nell&#39;host remoto che si connette al server. Avviare una nuova sessione Copilot e rivedere eventuali richieste di attendibilità del server.
-
-Per utilizzare la configurazione guidata, selezionare il cablaggio preassemblato Copilot nella sessione di chat, eseguire **[!UICONTROL Chat: Open Customizations]** e selezionare **[!UICONTROL MCP Servers]** > **[!UICONTROL Add Server]**. Immettere l&#39;URL del server e scegliere **[!UICONTROL Global]** > **[!UICONTROL Copilot Global]**. Quindi aggiungi le intestazioni alla configurazione salvata.
-
-La configurazione del Copilot nativo utilizza `mcpServers` e `${MARKETO_CLIENT_ID}` riferimenti. I file gestiti dall&#39;editor come `.vscode/mcp.json` utilizzano il formato `servers` e i riferimenti `${env:MARKETO_CLIENT_ID}` separati. Il cablaggio preassemblato Copilot non legge direttamente tali file; è possibile inoltrare solo le definizioni idonee. Non mescolare i due formati. Per ulteriori informazioni, vedere [Configurazione MCP codice VS](https://code.visualstudio.com/docs/agents/reference/mcp-configuration){target="_blank"}.
+La configurazione del Copilot nativo utilizza `mcpServers` e `${MARKETO_CLIENT_ID}` riferimenti. I file gestiti dall&#39;editor come `.vscode/mcp.json` utilizzano il formato `servers` e i riferimenti `${env:MARKETO_CLIENT_ID}` separati. La configurazione del Copilot non legge direttamente tali file; è possibile inoltrare solo le definizioni idonee. Non mescolare i due formati. Consulta la Guida alla configurazione MCP di [VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration){target="_blank"}.
 
 >[!TAB Copilot Studio]
 
@@ -336,13 +326,21 @@ securityDefinitions: {}
 security: []
 ```
 
-Salva o aggiorna il connettore, torna a Copilot Studio e aggiungilo al tuo agente. Crea una connessione e, quando richiesto, fornisci i tre valori di intestazione. Non inserire credenziali nella definizione OpenAPI e nelle istruzioni dell’agente. Per ulteriori informazioni, vedere [Connettere un agente a un server MCP esistente](https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent){target="_blank"}.
+Salva o aggiorna il connettore, quindi torna a Copilot Studio. Aggiungi il connettore all&#39;agente e apri la sezione **[!UICONTROL Inputs]** del connettore. Aggiungi ogni intestazione come input e fornisci il relativo valore dalla connessione o da un&#39;espressione Power Fx controllata. Non includere le credenziali nella definizione OpenAPI e nelle istruzioni dell’agente.
+
+Se aggiorni la definizione OpenAPI di un connettore esistente, rimuovi e aggiungi nuovamente il connettore in ogni agente che lo utilizza. L&#39;agente deve aggiornare gli input del connettore prima che le modifiche siano disponibili.
+
+>[!IMPORTANT]
+>
+>Problemi durante l&#39;inoltro dei nomi di intestazione che iniziano con `X-`. Supporto per intestazione personalizzata di Copilot Studio. Verifica che tutti e tre i nomi di intestazione di Marketo raggiungano il server. Se un&#39;intestazione non viene inoltrata, contattare il supporto tecnico Microsoft; non rinominarla perché il server MCP Marketo richiede questi nomi.
+
+Consulta la [Guida di Microsoft per la connessione di un agente a un server MCP esistente](https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent){target="_blank"} e [l&#39;aggiunta di intestazioni personalizzate ai connettori MCP in Copilot Studio](https://microsoft.github.io/mcscatblog/posts/mcp-custom-headers/){target="_blank"}.
 
 >[!TAB Glean]
 
 ### Glean {#glean}
 
-Per connettere Glean al server MCP [!DNL Marketo Engage], seguire le istruzioni di installazione MCP remoto di [Glean](https://docs.glean.com/administration/tools/connect-remote-mcp-servers-to-glean){target="_blank"} per aggiungere `https://marketo-mcp.adobe.io/mcp`. Controllare prima il catalogo **[!UICONTROL Connectors]**. Per un server personalizzato o non elencato, utilizzare **[!UICONTROL Admin console]** > **[!UICONTROL Platform]** > **[!UICONTROL Tools]** > **[!UICONTROL Import tools from MCP server]**.
+Per aggiungere `https://marketo-mcp.adobe.io/mcp`, seguire la [Guida alla configurazione del server MCP di Glean](https://docs.glean.com/administration/tools/connect-remote-mcp-servers-to-glean){target="_blank"}. Controllare prima il catalogo **[!UICONTROL Connectors]**. Per un server personalizzato o non elencato, utilizzare **[!UICONTROL Admin console]** > **[!UICONTROL Platform]** > **[!UICONTROL Tools]** > **[!UICONTROL Import tools from MCP server]**.
 
 Il team del supporto tecnico [Glean deve configurare le intestazioni personalizzate](https://docs.glean.com/administration/tools/mcp-custom-headers){target="_blank"} di seguito. Includi il nome del server, l’URL e i nomi di intestazione richiesti nella richiesta di supporto e coordina la gestione sicura dei valori delle credenziali. Una connessione chiave API standard da sola non fornisce tutte e tre le intestazioni.
 
@@ -358,7 +356,7 @@ Dopo che Glean conferma che le intestazioni sono attive, verifica la connessione
 
 ### Altri strumenti {#other-tools}
 
-Adobe ospita il server MCP [!DNL Marketo] e lo espone a un URL pubblico. Qualsiasi client MCP che supporti server remoti tramite trasporto HTTP semplificabile può connettersi ad esso.
+Adobe ospita il server MCP [!DNL Marketo] e lo espone a un URL pubblico. Qualsiasi client MCP che supporta server remoti tramite il trasporto HTTP semplificabile si connette ad esso.
 I client che supportano connessioni HTTP remote dirette non richiedono un bridge o un software server installato localmente. Se lo strumento non è elencato sopra, utilizza i dettagli di connessione riportati di seguito per configurarlo manualmente.
 
 **Dettagli connessione:**
@@ -417,11 +415,11 @@ Per esempi orientati alle attività che includono programmi, campagne, tipi di p
 
 ### Gestione delle credenziali
 
-* Le credenziali del cliente non vengono rese persistenti lato server e vengono fornite dal client per richiesta, il che consente di limitare l’esposizione delle credenziali all’interno del servizio.
+* Il servizio non mantiene le credenziali del cliente e il cliente le fornisce per richiesta, il che consente di limitare l’esposizione delle credenziali all’interno del servizio.
 
 ### Modello di interazione API
 
-* Utilizzo agente: gli agenti possono utilizzare il server MCP per richiamare le API Marketo supportate.
+* Utilizzo agente: gli agenti utilizzano il server MCP per richiamare le API Marketo supportate.
 * Allineamento modello di autenticazione: il servizio utilizza lo stesso modello di autenticazione API esterna documentato per le API Marketo.
 
 ### Autenticazione e autorizzazione
@@ -433,7 +431,7 @@ Per esempi orientati alle attività che includono programmi, campagne, tipi di p
 
 * Registrazione di sicurezza: i registri JSON strutturati vengono instradati attraverso Fluent Bit a Splunk, con mascheramento dei dati sensibili e filtro aggiuntivo per supportare i requisiti di conformità.
 * Supporto di audit: questi controlli supportano il monitoraggio continuo della disponibilità dei servizi, degli eventi relativi alla sicurezza e della qualità operativa.
-* Nessuna archiviazione segreta lato server: le credenziali del cliente non vengono memorizzate dalla distribuzione MCP e devono essere fornite dai client per richiesta.
+* Nessun archivio segreto lato server: la distribuzione MCP non memorizza le credenziali del cliente e i client devono fornirle per richiesta.
 * Gestione dei token: i token di accesso hanno vita breve, le risposte dei token sono contrassegnate come non archiviate e i token sono accettati tramite meccanismi di autorizzazione standard anziché tramite la trasmissione di stringhe di query.
 * Accesso operativo basato sul ruolo: l’accesso all’implementazione amministrativa è gestito tramite i ruoli dell’infrastruttura Adobe e i controlli basati sul gruppo, mentre le autorizzazioni del piano dati vengono ereditate dalla configurazione utente dell’API Marketo del cliente.
 * Audit e osservabilità: la registrazione, il mascheramento, il monitoraggio e gli avvisi di sicurezza sono abilitati per supportare l’indagine, il tracciamento dello stato del servizio e la supervisione operativa.
