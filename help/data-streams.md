@@ -12,18 +12,16 @@ role_v2:
 topic_v2:
   - id: e1e0219c-f879-479f-8427-888ed2a6e9c2
     internal-label: Insights
-source-git-commit: 3e6d310c5aec1a3435424fb122b71d825db5af0e
+source-git-commit: 1a6d5aff62b04dfa1d720d19babd534d327875e7
 workflow-type: tm+mt
-source-wordcount: 1342
-ht-degree: 3%
-
+source-wordcount: '1501'
+ht-degree: 2%
 ---
-
 # Flussi di dati
 
 >[!NOTE]
 >
->Le informazioni correnti sui flussi di dati sono ora disponibili in [Utilizzo dei flussi di dati](https://developer.adobe.com/events/docs/guides/using/marketo/marketo-data-streams#).
+>Per le istruzioni di installazione correnti di Adobe I/O Events, vedere [Utilizzo di flussi di dati](https://developer.adobe.com/events/docs/guides/using/marketo/marketo-data-streams). La configurazione della consegna diretta più avanti in questa pagina è separata dalla registrazione di Adobe I/O Events.
 >
 
 I flussi di dati forniscono grandi volumi di dati Marketo Engage a sistemi esterni in tempo reale. Utilizza i dati in streaming per supportare decisioni tempestive, campagne mirate, processi di marketing esterni e auditing.
@@ -34,7 +32,13 @@ I flussi di dati offrono i seguenti vantaggi:
 - Riduci gli avvisi per limite API.
 - Consegna dei dati senza eseguire esportazioni in blocco.
 
-I flussi di dati sono disponibili per coloro che hanno acquistato un [pacchetto livello prestazioni Marketo Engage](https://nation.marketo.com/t5/product-documents/marketo-engage-performance-tiers/ta-p/328835).
+Per Adobe I/O Events, i [prerequisiti per il flusso Marketo](https://developer.adobe.com/events/docs/guides/using/marketo/marketo-data-streams-setting-up-ga-stream) richiedono una sottoscrizione a Marketo Engage abilitata per IMS con un pacchetto a livello di prestazioni o Ultimate. È inoltre necessario un account sviluppatore o amministratore di sistema in Adobe Experience Cloud. Contatta il tuo rappresentante Adobe per confermare l’idoneità e richiedere l’abilitazione.
+
+## Introduzione a Adobe I/O Events
+
+Per registrarsi agli eventi attività lead in Adobe Developer Console, seguire [Configurare il flusso di dati attività lead Marketo](https://developer.adobe.com/events/docs/guides/using/marketo/marketo-lead-activity-data-stream-setup).
+
+Per i requisiti dell&#39;endpoint, vedere [webhook di Adobe I/O Events](https://developer.adobe.com/events/docs/guides/). La configurazione della consegna diretta più avanti in questa pagina non è la procedura di configurazione per Adobe I/O Events.
 
 ## Panoramica del flusso di dati dell’attività del lead
 
@@ -44,10 +48,10 @@ Puoi iscriverti a più di 144 tipi di attività.
 
 Il flusso può includere:
 
-1. Modifiche a tutti i campi dei lead e dei nuovi lead creati.
-1. Tutti i tipi di attività lead documentati.
-1. Lead eliminati.
-1. Tutti gli oggetti personalizzati del lead, se richiesto. Non è possibile selezionare singoli oggetti personalizzati.
+- Modifiche a tutti i campi dei lead e dei nuovi lead creati.
+- Tutti i tipi di attività lead documentati.
+- Lead eliminati.
+- Tutti gli oggetti personalizzati del lead, se richiesto. Non è possibile selezionare singoli oggetti personalizzati.
 
 I casi d’uso comuni includono:
 
@@ -187,9 +191,11 @@ Esempio di evento di notifica:
 
 Le sezioni seguenti descrivono la configurazione necessaria per ricevere i dati da ciascun flusso. Ogni flusso richiede la configurazione dell’endpoint e il codice di integrazione.
 
-### Flusso dati attività lead
+### Consegna diretta del flusso di dati dell’attività del lead
 
-Il flusso Attività lead invia gli eventi di attività lead sottoscritti con le seguenti caratteristiche del servizio:
+Questa sezione descrive la precedente integrazione di consegna diretta, in cui Adobe configura la consegna all’endpoint REST. Per le registrazioni Adobe I/O Events, utilizzare [Introduzione a Adobe I/O Events](#get-started-with-adobe-io-events). Le caratteristiche del servizio e le opzioni di autenticazione seguenti descrivono la consegna diretta, non Adobe I/O Events.
+
+La consegna diretta invia eventi di attività lead sottoscritti con le seguenti caratteristiche del servizio:
 
 - Per impostazione predefinita, i dati vengono inviati ogni due secondi.
 - Ogni abbonamento utilizza batch di 100-500 record.
@@ -198,7 +204,7 @@ Il flusso Attività lead invia gli eventi di attività lead sottoscritti con le 
 
 Per implementare il flusso di dati dell’attività del lead:
 
-1. Esporta un endpoint HTTP che può ricevere richieste POST con un corpo JSON dalla rete Internet pubblica. Il flusso di dati push dell’attività invia richieste a:
+1. Esporta un endpoint HTTP che può ricevere richieste POST con un corpo JSON dalla rete Internet pubblica.
 1. Fornisci ad Adobe quanto segue:
    1. Marketo Munchkin ID per la sottoscrizione
    1. URL dell&#39;endpoint nel passaggio 1
