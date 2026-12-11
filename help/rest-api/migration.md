@@ -14,16 +14,16 @@ subfeature_v2:
 role_v2:
   - id: c66ffd68-0f65-42bb-aa23-b4020f12e0bd
     internal-label: Admin
-source-git-commit: 5620f050ba834be3f6648650b5cc7d781ea394bf
+source-git-commit: 1a6d5aff62b04dfa1d720d19babd534d327875e7
 workflow-type: tm+mt
 source-wordcount: '311'
 ht-degree: 0%
 ---
 # Ottieni aggiornamenti API lead
 
-A partire dal 30 settembre 2026, le chiamate agli endpoint [Get Lead Activities](https://developer.adobe.com/marketo-apis/api/mapi#operation/getLeadActivitiesUsingGET) o [Get Lead Changes](https://developer.adobe.com/marketo-apis/api/mapi#operation/getLeadChangesUsingGET) che includono il parametro `listId` avranno esito negativo se gli elenchi di destinazione contengono 10.000 o più lead. Gli endpoint restituiranno un codice di errore 1003 che indica che l&#39;elenco statico di destinazione contiene troppi record.
+A partire dal 15/03/2027, le chiamate alle [Attività lead](https://developer.adobe.com/marketo-apis/api/mapi#operation/getLeadActivitiesUsingGET) o [Modifiche lead](https://developer.adobe.com/marketo-apis/api/mapi#operation/getLeadChangesUsingGET) endpoint che includono il parametro `listId` non avranno esito positivo se gli elenchi di destinazione contengono 10.000 o più lead. Gli endpoint restituiranno un codice di errore 1003 che indica che l&#39;elenco statico di destinazione contiene troppi record.
 
-Questa modifica influisce su una o più chiamate API recenti. Per evitare interruzioni del servizio, potrebbe essere necessario aggiornare la modalità di integrazione delle applicazioni con Marketo entro il 30 settembre 2026.
+Questa modifica influisce su una o più chiamate API recenti. Per evitare interruzioni del servizio, potrebbe essere necessario aggiornare il modo in cui le applicazioni si integrano con Marketo entro il 15 marzo 2027.
 
 Queste query spesso creano ricerche che non hanno risultati potenziali o timeout prima di trovare risultati. Limitando le dimensioni del set si migliora la reattività delle query e si aiuta a completare le ricerche in modo tempestivo.
 

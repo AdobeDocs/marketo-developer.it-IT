@@ -15,10 +15,10 @@ subfeature_v2:
 role_v2:
   - id: c66ffd68-0f65-42bb-aa23-b4020f12e0bd
     internal-label: Admin
-source-git-commit: 653aace6d3cef4cb20c1e395a52bc85a03d2ee12
+source-git-commit: 741b289cb5f7ee7fb3d3fe73730b56b86cd0d955
 workflow-type: tm+mt
-source-wordcount: '1390'
-ht-degree: 8%
+source-wordcount: '1435'
+ht-degree: 7%
 ---
 # Modelli e-mail
 
@@ -26,7 +26,19 @@ I modelli e-mail definiscono la struttura e il layout riutilizzabile utilizzati 
 
 Per lo schema API completo, consulta il [riferimento all&#39;endpoint del modello e-mail](https://developer.adobe.com/marketo-apis/api/asset#tag/Email-Templates-(New)).
 
-I modelli e-mail creati con il nuovo e-mail designer possono essere visualizzati nelle risposte all&#39;endpoint del modello e-mail v1, ad esempio [Ottieni modelli e-mail](https://developer.adobe.com/marketo-apis/api/asset#operation/getEmailTemplatesUsingGET) (`GET /rest/asset/v1/emailTemplates.json`). Alcuni campi possono essere nulli o incompleti. Per informazioni dettagliate sulla risorsa, utilizza gli endpoint in questo articolo. Per elencare i modelli di posta elettronica, utilizzare l&#39;endpoint [filter](#filter) (`GET /rest/asset/v2/emailtemplate/filter`).
+I modelli e-mail creati con il nuovo e-mail designer vengono visualizzati nelle risposte all&#39;endpoint del modello e-mail v1, ad esempio [Ottieni modelli e-mail](https://developer.adobe.com/marketo-apis/api/asset#operation/getEmailTemplatesUsingGET) (`GET /rest/asset/v1/emailTemplates.json`). Alcuni campi sono nulli o incompleti. Per informazioni dettagliate sulla risorsa, utilizza gli endpoint in questo articolo. Per elencare i modelli di posta elettronica, utilizzare l&#39;endpoint [filter](#filter) (`GET /rest/asset/v2/emailtemplate/filter`).
+
+La risorsa `id` (ad esempio, `699d693f27db741b95231274`) identifica i modelli e-mail. Utilizza questo ID nel percorso e nei campi seguenti:
+
+* `contentId`
+* `assetId`
+* `assetIds`
+
+L&#39;ID Marketo del modello viene restituito in `externalId`.
+
+## Intestazioni di richiesta
+
+Per autenticare le richieste, invia un token di accesso nell&#39;intestazione `Authorization`. Per ulteriori dettagli, vedere [Autenticazione](authentication.md). Le richieste richiedono anche l&#39;intestazione `x-app-type`, impostata su `marketo`:
 
 I modelli e-mail sono identificati dalla relativa risorsa `id` (ad esempio, `699d693f27db741b95231274`). Utilizza questo ID nel percorso e nei campi seguenti:
 
