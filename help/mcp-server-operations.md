@@ -219,4 +219,4 @@ Segnala gli eventi senza corrispondenza e il limite di risposta; gli invii e le 
 
 I campi correnti e i conteggi degli elenchi smart non stabiliscono lo stato passato. Utilizza le attività conservate per la cronologia. Gli eventi con elenco statico non stabiliscono la cronologia di appartenenza all’elenco smart e gli eventi mancanti non dimostrano che non si sia mai verificata un’interazione.
 
-Per informazioni sulla gestione dei dati con l&#39;intelligenza artificiale [!DNL Marketo] e il server MCP [!DNL Marketo Engage], vedere [Informazioni sui dati](https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/marketo-ai/data-information).
+Per informazioni sulla gestione dei dati con l&#39;intelligenza artificiale [!DNL Marketo] e il server MCP [!DNL Marketo Engage], vedere [Informazioni sui dati](https://experienceleague.adobe.com/it/docs/marketo/using/product-docs/marketo-ai/data-information).
